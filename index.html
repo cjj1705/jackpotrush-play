@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잭팟 러시</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root{color-scheme:light;--red:#d8323c;--deep:#8e1a2e;--plum:#3a1230;--cream:#fff1d0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--cream);font:16px/1.5 Galmuri11,"Malgun Gothic",sans-serif;overflow-x:hidden}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 16px}
+#cab{width:min(100%,1120px,calc((100vh - 150px)*1.7778));min-width:min(100%,330px);background:var(--plum);border-radius:22px 22px 12px 12px;padding:10px 12px 14px;box-shadow:0 8px 0 var(--deep)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 8px}
+h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
+header div{display:flex;gap:8px}
+button{font:inherit;color:var(--plum);background:var(--cream);border:0;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:2px}
+canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:6px;background:#1d4a44}
+#keys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:14px}
+main{justify-content:flex-start}
+h1 small{font-size:13px;color:#ffc93c;margin-left:6px}
+#notes{width:min(100%,820px);background:var(--plum);border-radius:16px;padding:18px 22px 8px;margin:18px 0 28px;box-shadow:0 6px 0 var(--deep)}
+#notes h2{margin:0 0 6px;font-size:20px;color:#ffc93c}
+#notes .lead{margin:0 0 14px;font-size:14px;color:#ffe9b0}
+#notes article{border-top:2px solid #5a2346;padding:12px 0 6px}
+#notes h3{margin:0 0 6px;font-size:18px}
+#notes h3 span{font-size:13px;color:#ffe9b0;margin-left:8px;font-weight:400}
+#notes h4{margin:10px 0 4px;font-size:14px;color:#ffc93c}
+#notes ul{margin:0 0 6px;padding-left:20px;font-size:14px;line-height:1.6}
+#notes b{color:#fff6e0}
+#notes .legend{margin:0 0 6px;font-size:13px;color:#d9b9c4}
+#notes details.ver{border-top:2px solid #5a2346;padding:10px 0 6px}
+#notes details.ver>summary{cursor:pointer;list-style:none;font-size:15px;color:#ffe9b0}
+#notes details.ver>summary::-webkit-details-marker{display:none}
+#notes details.ver>summary::before{content:'▸ ';color:#ffc93c}
+#notes details.ver[open]>summary::before{content:'▾ '}
+#notes details.ver>summary b{font-size:18px;color:#ffc93c;margin-right:6px}
+#notes ul.it{list-style:none;padding-left:6px;margin:8px 0 4px}
+#notes ul.it.plain{list-style:disc;padding-left:26px;font-size:14px}
+#notes ul.it>li{margin:1px 0}
+#notes ul.it summary{cursor:pointer;font-size:14px;line-height:1.75}
+#notes ul.it summary::marker{color:#8a5a6a}
+#notes .more{font-size:11px;color:#8a5a6a;margin-left:4px}
+#notes ul.it details[open] .more{display:none}
+#notes ul.it details p{margin:2px 0 10px 24px;font-size:13px;line-height:1.65;color:#ecd8e0}
+#notes .ask{margin:8px 0 4px;font-size:14px;color:#8deaf5}
+kbd{font:inherit;background:var(--cream);color:var(--plum);border-radius:5px;padding:1px 7px;margin-right:5px}
+
+#stage{position:relative}
+canvas{background:#2a0f24;outline:none}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:16px;text-align:center;padding:16px}
+#load i{display:block;width:min(60%,320px);height:14px;border:3px solid var(--cream);border-radius:4px;overflow:hidden}
+#load i b{display:block;height:100%;width:0;background:#ffc93c}
+</style>
+</head>
+<body>
+<main>
+<section id="cab">
+<header><h1>잭팟 러시</h1><div><button id="bfull">전체 화면</button></div></header>
+<div id="stage"><canvas id="unity-canvas" width="960" height="540" tabindex="0" aria-label="잭팟 러시 게임 화면. 키보드로 조작합니다"></canvas><div id="load"><span id="loadt">불러오는 중</span><i><b id="bar"></b></i></div></div>
+</section>
+<ul id="keys"></ul>
+<section id="notes" aria-labelledby="notes-h">
+<h2 id="notes-h">업데이트 노트</h2>
+<p class="lead">새 버전이 맨 위에 와요. 항목을 누르면 자세한 설명이 펼쳐져요. 의견은 판이 끝난 뒤 기록 화면 캡처와 함께 알려 주세요.</p>
+<p class="legend">🆕 새로 생김 · 🔧 바뀜 · ⬇ 쉬워짐 · ⬆ 어려워짐 · 🐞 고침</p>
+
+<details class="ver" open>
+<summary><b>v6</b> 12/18 — 새 보스 2종, 기존 보스 개선, 무기 매판 무작위</summary>
+<ul class="it">
+<li><details><summary>🆕 <b>더비 마스터</b> — 높이를 바꿔 말을 피하는 보스 <span class="more">자세히</span></summary>
+<p>선택 화면 왼쪽 위. 말이 세 줄(바닥·아래 발판·위 발판) 중 하나로 달려와요. 노란 줄 예고를 보고 다른 높이로 피하세요. 돌진은 양쪽 발판 위에서 피할 수 있어요. 2페이즈엔 바닥 말이 껑충껑충 뛰어요.<br>도박 <b>경마 베팅</b>: 베팅 마감 때 앞선 말 색 칸에 서 있으면 돼요. 가끔 역전이 있어요.</p></details></li>
+<li><details><summary>🆕 <b>포커페이스</b> — 가짜 예고를 읽어야 하는 보스 <span class="more">자세히</span></summary>
+<p>선택 화면 오른쪽 위. 스페이드 낙하, 칩 밀기(점프로 넘기), 다이아 저격을 써요. 2페이즈부터 가짜 예고가 섞여요. 흐리고 점선이며 "?"가 붙은 예고는 가짜예요.<br>도박 <b>포커</b>: 2.2초마다 발밑 카드를 가져와요. 세 장 안에 같은 숫자 두 장을 모으면 성공이에요.</p></details></li>
+<li><details><summary>🔧 <b>무기</b> — 매판 13종 중 9개가 무작위로 정해져요 <span class="more">자세히</span></summary>
+<p>로비의 무기 가방 탭은 없어졌어요. 새 게임을 시작할 때마다 9개가 새로 정해지고, 슬롯 무기 릴은 그 9개에서만 나와요.</p></details></li>
+<li><details><summary>🔧 <b>카지노 킹</b> — 여섯 보스를 다 잡아야 열리고, 새 패턴 3개 <span class="more">자세히</span></summary>
+<p><b>칩 탑</b>: 빨간 기둥에 칩이 쏟아져요. 빈 기둥으로 피하세요.<br><b>하우스 룰</b>: 왼쪽·오른쪽·바닥 중 한 곳을 금지해요. 들어가면 하트 1개를 잃고 밖으로 튕겨요.<br><b>올인</b>(2페이즈): 화면 절반씩 번갈아 칩 비가 내려요.<br>이번 판에서 잡은 순서대로 앞 보스의 기술을 빌려 써요.</p></details></li>
+<li><details><summary>🔧 <b>기존 보스 4종</b> — 공격을 미리 읽을 수 있게, 2페이즈 새 요소 하나씩 <span class="more">자세히</span></summary>
+<p><b>골렘</b>: 머리 주사위 눈이 다음 공격을 정해요 (1·2 내려찍기, 3·4 주사위 던지기, 5·6 돌진). 2페이즈엔 던진 주사위가 4초 동안 발판으로 남아요.<br>
+<b>딜러</b>: 세 줄 중 두 줄로 카드가 날아오는 딜링이 기본 패턴이에요. 2페이즈엔 셔플, 진짜(K♥)를 따라가서 때리면 휘청해요.<br>
+<b>룰렛</b>: 색 타일의 안전 칸에 초록 테두리. 2페이즈엔 구슬 두 개가 바닥을 굴러다녀요.<br>
+<b>그랜드 슬롯</b>: 릴이 멈추면 결과와 해야 할 동작이 1초 동안 떠요. 2페이즈엔 레버 손잡이를 쏘면 다시 굴려요.</p></details></li>
+<li><details><summary>🔧 <b>예고 색 통일</b> — 빨강 피해, 노랑 조준, 초록 안전 <span class="more">자세히</span></summary>
+<p>나를 노리는 탄은 쏘기 전에 노란 조준선이 보여요. 노랑과 초록 표시는 닿아도 다치지 않아요.</p></details></li>
+<li><details><summary>⬇ <b>쉬는 시간</b> — 큰 패턴 사이 1.5초 <span class="more">자세히</span></summary>
+<p>모든 보스가 큰 패턴 뒤에 1.5초(2페이즈 1.1초) 쉬어요. 이때 몰아서 공격하세요.</p></details></li>
+</ul>
+<p class="ask">💬 더비 마스터의 말 속도, 포커페이스의 가짜 예고는 알아보기 쉬웠나요? 딜러가 아직도 가장 어렵나요?</p>
+</details>
+
+<details class="ver">
+<summary><b>v5</b> 12/17 — 난이도 선택, 그로기 패턴 안내, 전체 난이도 완화</summary>
+<ul class="it">
+<li><details><summary>🆕 <b>난이도 선택</b> — 쉬움 / 보통 / 어려움 <span class="more">자세히</span></summary>
+<p>로비 새 게임 카드에서 골라요. 쉬움은 하트 8·보스 체력 75%·패턴 느리게, 어려움은 하트 5·보스 체력 115%·패턴 빠르게예요.</p></details></li>
+<li><details><summary>🆕 <b>패턴 안내 · 도박 미리 보기</b> — 그로기 도박에서 할 일을 화면 위에 <span class="more">자세히</span></summary>
+<p>도박이 시작되면 해야 할 행동이 화면 위에 크게 떠요 (조작 탭에서 끌 수 있어요). 골렘은 도착할 칸, 딜러는 받으면 될 합, 룰렛은 멈출 색, 그랜드 슬롯은 맞출 그림을 미리 보여줘요.</p></details></li>
+<li><details><summary>🆕 <b>보스별 발판 · 무기 타이머 · 기록</b> <span class="more">자세히</span></summary>
+<p>보스마다 패턴을 피하는 자리에 발판이 있어요 (킹은 움직이는 발판). 머리 위 막대로 무기 남은 시간을 보여주고, 5초 남으면 "지금 돌려!". 선택 화면과 최종 결과에 보스별 파산 횟수와 시간이 남아요.</p></details></li>
+<li><details><summary>⬇ <b>패턴 · 도박 완화</b> — 예고 30~40% 길게, 도박 준비 1.5초 <span class="more">자세히</span></summary>
+<p>탄 속도를 낮췄어요. 1페이즈 도박 중엔 보스가 공격하지 않고 몸에 닿아도 안 다쳐요. 도박 진행을 늦췄고, 성공하면 3초 기절, 실패 벌칙은 약 30% 줄였어요. 보스 체력: 딜러 5,800 · 룰렛 7,800 · 킹 8,500. 대시 거리는 줄이고 재사용 0.5초.</p></details></li>
+<li><details><summary>⬆ <b>777 강화</b> — 8초, 무적, 보스 체력 5% 피해 <span class="more">자세히</span></summary>
+<p>악마 능력도 모두 강해졌어요. 잭팟 찬스 기준은 $2,000으로 낮췄어요.</p></details></li>
+<li><details><summary>🐞 <b>조작 · 고친 것</b> <span class="more">자세히</span></summary>
+<p>기본 키: 이동 WASD, 점프 Space, 공격 J, 대시 K, 슬롯 L, 릴 고정 U I O. 그랜드 슬롯 그림 맞추기에서 멈추던 버그, 구석 코인 위치를 고쳤어요. 블랙잭 동점은 푸시(무승부)예요.</p></details></li>
+</ul>
+</details>
+
+<details class="ver">
+<summary><b>v4</b> 12/15 — 팀원 프로토타입 v0.12 통합</summary>
+<ul class="it plain">
+<li>8방향 조준, 무한 탄창 + 무기 15초 타이머, 게이지 3칸 베팅, 잭팟 찬스, 릴 고정</li>
+<li>무기 13종, 보스마다 실시간 도박과 실패 벌칙</li>
+<li>록맨식 보스 선택, 악마 계약과 777 능력, 로비와 연습장</li>
+</ul>
+</details>
+
+<details class="ver"><summary><b>v3</b> — 무기마다 쏘는 방식 차별화, 재장전, 도박 실패 벌칙</summary></details>
+<details class="ver"><summary><b>v2</b> — 회의에서 정한 슬롯 규칙과 보스 구성 반영</summary></details>
+<details class="ver"><summary><b>v1</b> — 슬롯 머신 + 보스 러시 + 런앤건 첫 웹 버전</summary></details>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('unity-canvas'),names=['이동·8방향 조준','사격','점프(2단)','대시','슬롯','릴 고정'];
+// 게임이 지금 고른 조작을 알려 주면 다시 그린다
+window.showKeys=a=>{$('keys').replaceChildren(...[...a.map((k,i)=>[k,names[i]]),['Esc','일시정지'],['M','소리']].map(([k,v])=>{const li=document.createElement('li'),b=document.createElement('kbd');b.textContent=k;li.append(b,v);return li}))};
+const fail=m=>{$('load').style.display='flex';$('bar').parentNode.style.display='none';$('loadt').textContent=m};
+const s=document.createElement('script');s.src='Build/WebGL.loader.js';s.onerror=()=>fail('게임 파일을 불러오지 못했어요. 새로고침해 주세요.');
+s.onload=()=>createUnityInstance(cv,{dataUrl:'Build/WebGL.data.unityweb',frameworkUrl:'Build/WebGL.framework.js.unityweb',
+codeUrl:'Build/WebGL.wasm.unityweb',
+streamingAssetsUrl:'StreamingAssets',companyName:"JackpotRush",productName:"잭팟 러시",productVersion:"0.1.0",showBanner:(m,t)=>{console[t=='error'?'error':'warn'](m);if(t=='error')fail('문제가 생겼어요: '+m)}},p=>{$('bar').style.width=p*100+'%'})
+.then(u=>{$('load').style.display='none';cv.focus();$('bfull').onclick=e=>{e.currentTarget.blur();u.SetFullscreen(1);cv.focus()}}).catch(m=>fail('게임을 시작하지 못했어요: '+m));
+document.body.append(s);
+</script>
+</body>
+</html>
